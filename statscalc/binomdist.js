@@ -6,7 +6,7 @@
 // be dragged or moved with the arrow keys, and the probability, which is calculated for you.
 //
 // Large n: every bar is drawn while there are at most 100 of them (n <= 100).  Beyond that the
-// graph shows the stretch of values that holds essentially all of the probability (the mean
+// graph shows the stretch of values that holds all of the probability essentially (the mean
 // plus or minus 4.5 standard deviations; the rest is smaller than a pixel).  If that stretch
 // still has too many bars for each to be seen, the bars are joined into one outline.  The
 // probability itself is always exact, for the whole distribution.
@@ -92,7 +92,7 @@ window.BinomPage = (function () {
 	var form = root.querySelector('form');
 	var TEXT = ['n', 'p', 'a', 'b'];
 	var DEFAULTS = { n: '8', p: '0.75', a: '3', b: '6', region: 'between' };
-	var NAMES = { n: 'the number of trials, n', p: 'the probability, p', a: 'the lower value, a', b: 'the upper value, b' };
+	var NAMES = { n: 'the number of trials, n', p: 'the probability, p', a: 'Lower Bound, a', b: 'Upper Bound, b' };
 
 	function save(k, v) { try { sessionStorage.setItem(STORE + k, v); } catch (e) { /* not remembered */ } }
 	function load(k) { try { return sessionStorage.getItem(STORE + k); } catch (e) { return null; } }
