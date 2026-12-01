@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang = "en-US">
+
+<!--
+
+TODO:
+
+  - (done) Split up the main file into separate files
+  - Make all input boxes able to do input
+  - remove display texts in F and Chi-2 Distributions
+  - Update normal and t distribution to remove boxes for P( x < a ) and P (x > a)
+  - switch to math.eval() instead of Math.eval()
+
+  - (done) fix dropdown menus to show up below the menu bar
+  - add extra output to confidence intervals
+  - Do error checking in all areas
+  - add 'about' button and 'help' button to calc screen
+
+
+
+-->
+
+<head>
+
+	<title>Statistics Calculator</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<script type="text/javascript" charset="UTF-8" src="https://cdn.jsdelivr.net/npm/jsxgraph@1.4.3/distrib/jsxgraphcore.js"></script>
+	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.2.3/distrib/jsxgraph.css" />
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.5.0/math.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/jstat@1.9.5/dist/jstat.min.js"></script>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<script src='./js/MathFunctions.js' type='text/javascript'></script>
+    <script src="./js/dmath.js" type="text/javascript"></script>
+
+	<link rel="stylesheet" href="./css/stats_calculator.css">
+
+</head>
+
+<body>
+
+<a class="skip-link" href="#tool-heading">Skip to calculator</a>
+
+<h1>Statistics Calculator</h1>
+
+<!-- Tool navigation: see js/navigation.js for behavior -->
+<nav class="tab" aria-label="Calculator tools" aria-keyshortcuts="Alt+M">
+	<button type="button" class="tablinks" data-tool="calculation" data-title="Calculator">Calc</button>
+	<div class="dropdown">
+		<button type="button" class="dropbtn" aria-expanded="false" aria-controls="menu-stats">Stats <i class="fa fa-caret-down" aria-hidden="true"></i></button>
+		<div class="dropdown-content" id="menu-stats" hidden>
+			<button type="button" class="tablinks" data-tool="list-editor">List Editor</button>
+			<button type="button" class="tablinks" data-tool="one-var-stats" data-title="1-Var Stats">1-Var Stats</button>
+			<button type="button" class="tablinks" data-tool="lin-reg" data-title="Linear Regression">Linear Regression</button>
+		</div>
+	</div>
+	<div class="dropdown">
+		<button type="button" class="dropbtn" aria-expanded="false" aria-controls="menu-distributions">Distributions <i class="fa fa-caret-down" aria-hidden="true"></i></button>
+		<div class="dropdown-content" id="menu-distributions" hidden>
+			<button type="button" class="tablinks" data-tool="standard_normal" data-title="Normal Distribution">Normal</button>
+			<button type="button" class="tablinks" data-tool="t-distribution" data-title="Student's t Distribution">Student's T</button>
+			<button type="button" class="tablinks" data-tool="chi-distribution" data-title="Chi-Square Distribution">&Chi;<sup>2</sup><span class="sr-only"> chi-square</span></button>
+			<button type="button" class="tablinks" data-tool="f-distribution" data-title="F Distribution">F</button>
+			<button type="button" class="tablinks" data-tool="binomial-distribution" data-title="Binomial Distribution">Binomial</button>
+		</div>
+	</div>
+	<div class="dropdown">
+		<button type="button" class="dropbtn" aria-expanded="false" aria-controls="menu-estimates">Estimates <i class="fa fa-caret-down" aria-hidden="true"></i></button>
+		<div class="dropdown-content" id="menu-estimates" hidden>
+			<button type="button" class="tablinks" data-tool="z-interval">Z Confidence Interval of the Mean</button>
+			<button type="button" class="tablinks" data-tool="t-interval">T Confidence Interval of the Mean</button>
+			<button type="button" class="tablinks" data-tool="prop-interval">Z Confidence Interval for a Proportion</button>
+			<button type="button" class="tablinks" data-tool="z-int_2samp">Z Confidence Interval of Two Means</button>
+			<button type="button" class="tablinks" data-tool="t-int_2samp">T Confidence Interval of Two Means</button>
+			<button type="button" class="tablinks" data-tool="prop-int_2samp">Z Confidence Interval of Two Proportions</button>
+		</div>
+	</div>
+	<div class="dropdown">
+		<button type="button" class="dropbtn" aria-expanded="false" aria-controls="menu-tests">Tests <i class="fa fa-caret-down" aria-hidden="true"></i></button>
+		<div class="dropdown-content" id="menu-tests" hidden>
+			<button type="button" class="tablinks" data-tool="z-test">Z Test of a Mean</button>
+			<button type="button" class="tablinks" data-tool="t-test">T Test of a Mean</button>
+			<button type="button" class="tablinks" data-tool="prop-test">Z Test of a Proportion</button>
+			<button type="button" class="tablinks" data-tool="z-test_2samp">Z Test of Two Means</button>
+			<button type="button" class="tablinks" data-tool="t-test_2samp">T Test of Two Means</button>
+			<button type="button" class="tablinks" data-tool="prop-test_2samp">Z Test of Two Proportions</button>
+		</div>
+	</div>
+</nav>
+
+<main id="tool-area">
+<h2 id="tool-heading" tabindex="-1"></h2>
+<div id="tool-status" class="sr-only" role="status" aria-live="polite"></div>
+
+<!-- Tool panels built from plain HTML -->
+<section id="calculation" class="tool-panel calc">
+	<form id="calc-form" autocomplete="off">
+		<label for="calc-expression">Expression</label>
+		<input type="text" id="calc-expression" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+		<div id="calc-result" class="calc-result" role="status" aria-live="polite"></div>
+		<div id="calc-keypad" class="keypad" role="group" aria-label="Calculator keys">
+			<button type="button" class="key key-fn" data-insert="combinations(" aria-label="combinations">nCr</button>
+			<button type="button" class="key key-fn" data-insert="permutations(" aria-label="permutations">nPr</button>
+			<button type="button" class="key key-fn" data-insert="!" aria-label="factorial">n!</button>
+			<button type="button" class="key key-clear" data-action="backspace" aria-label="backspace">&#9003;</button>
+			<button type="button" class="key key-clear" data-action="clear" aria-label="clear">C</button>
+			<button type="button" class="key key-fn" data-insert="^2" aria-label="square">x<sup>2</sup></button>
+			<button type="button" class="key key-fn" data-insert="^" aria-label="power">x<sup>y</sup></button>
+			<button type="button" class="key key-fn" data-insert="sqrt(" aria-label="square root">&radic;</button>
+			<button type="button" class="key key-op" data-insert="(" aria-label="open parenthesis">(</button>
+			<button type="button" class="key key-op" data-insert=")" aria-label="close parenthesis">)</button>
+			<button type="button" class="key key-num" data-insert="7">7</button>
+			<button type="button" class="key key-num" data-insert="8">8</button>
+			<button type="button" class="key key-num" data-insert="9">9</button>
+			<button type="button" class="key key-op" data-insert="/" aria-label="divide">&divide;</button>
+			<button type="button" class="key key-fn" data-insert="pi" aria-label="pi">&pi;</button>
+			<button type="button" class="key key-num" data-insert="4">4</button>
+			<button type="button" class="key key-num" data-insert="5">5</button>
+			<button type="button" class="key key-num" data-insert="6">6</button>
+			<button type="button" class="key key-op" data-insert="*" aria-label="multiply">&times;</button>
+			<button type="button" class="key key-fn" data-insert="e" aria-label="scientific notation, E">EE</button>
+			<button type="button" class="key key-num" data-insert="1">1</button>
+			<button type="button" class="key key-num" data-insert="2">2</button>
+			<button type="button" class="key key-num" data-insert="3">3</button>
+			<button type="button" class="key key-op" data-insert="-" aria-label="minus">&minus;</button>
+			<button type="button" class="key key-fn" data-insert="ans" aria-label="previous answer">Ans</button>
+			<button type="button" class="key key-num" data-insert="0">0</button>
+			<button type="button" class="key key-num" data-insert="." aria-label="decimal point">.</button>
+			<button type="button" class="key key-num" data-insert="," aria-label="comma">,</button>
+			<button type="button" class="key key-op" data-insert="+" aria-label="plus">+</button>
+			<button type="submit" class="key key-eq" aria-label="equals">=</button>
+		</div>
+	</form>
+	<details class="about">
+		<summary>About and keyboard help</summary>
+		<p><strong>List Editor:</strong> press <kbd>Enter</kbd> to move down a row (<kbd>Shift</kbd>+<kbd>Enter</kbd> moves up) and <kbd>Tab</kbd> to move across. You can paste a column or block of values copied from a spreadsheet. Click a column heading to sort it; tick <em>Sort lists together</em> to keep each row's values together (like sorting L1 and carrying L2 and L3 along). <em>Undo</em> reverses the last sort, clear, formula or paste, up to 25 steps; <kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>Cmd</kbd>+<kbd>Z</kbd> on a Mac) does the same when focus is on a button. Your lists are remembered while this browser tab stays open.</p>
+		<p><strong>Keyboard shortcut:</strong> press <kbd>Alt</kbd>+<kbd>M</kbd> (<kbd>Option</kbd>+<kbd>M</kbd> on a Mac) from anywhere on the page to move to the menu. Press it again to return to where you were. Use the arrow keys to move around an open menu, and <kbd>Esc</kbd> to close it.</p>
+		<p>Statistics Calculator, created by David Flenner, copyright 2020.</p>
+		<p>This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or any later version.</p>
+		<p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</p>
+		<p>You should have received a copy of the GNU General Public License along with this program. If not, see <a href="https://www.gnu.org/licenses/">https://www.gnu.org/licenses/</a>.</p>
+		<p>Dependencies: <a href="https://jsxgraph.uni-bayreuth.de/wp/index.html">JSXGraph</a>, <a href="https://mathjs.org/">math.js</a>, and <a href="https://jstat.github.io/">jStat</a>.</p>
+	</details>
+</section>
+
+<section id="one-var-stats" class="tool-panel">
+	<form id="ovs-form" class="inline-form">
+		<div class="field">
+			<label for="ovs-x">Data list <small>(x values)</small></label>
+			<select id="ovs-x">
+			<option value="L1" selected>L1</option>
+			<option value="L2">L2</option>
+			<option value="L3">L3</option>
+			</select>
+		</div>
+		<div class="field">
+			<label for="ovs-f">Frequency list <small>(optional)</small></label>
+			<select id="ovs-f">
+			<option value="">None</option>
+			<option value="L1">L1</option>
+			<option value="L2">L2</option>
+			<option value="L3">L3</option>
+			</select>
+		</div>
+		<button type="submit" class="btn">Calculate</button>
+	</form>
+	<p class="hint">Enter your data in the <a href="#tool=list-editor" data-tool-link="list-editor">List Editor</a> first.</p>
+	<div id="ovs-error" class="error" role="alert" hidden></div>
+	<h3 id="ovs-results-heading" class="results-heading" tabindex="-1" hidden>Results</h3>
+	<table id="ovs-results" class="results" hidden>
+		<caption id="ovs-caption" class="sr-only"></caption>
+		<tbody id="ovs-body"></tbody>
+	</table>
+</section>
+
+<section id="lin-reg" class="tool-panel">
+	<form id="lr-form" class="inline-form">
+		<div class="field">
+			<label for="lr-x">x list <small>(independent)</small></label>
+			<select id="lr-x">
+			<option value="L1" selected>L1</option>
+			<option value="L2">L2</option>
+			<option value="L3">L3</option>
+			</select>
+		</div>
+		<div class="field">
+			<label for="lr-y">y list <small>(dependent)</small></label>
+			<select id="lr-y">
+			<option value="L1">L1</option>
+			<option value="L2" selected>L2</option>
+			<option value="L3">L3</option>
+			</select>
+		</div>
+		<button type="submit" class="btn">Calculate</button>
+	</form>
+	<p class="hint">Enter your data in the <a href="#tool=list-editor" data-tool-link="list-editor">List Editor</a> first.</p>
+	<div id="lr-error" class="error" role="alert" hidden></div>
+	<h3 id="lr-results-heading" class="results-heading" tabindex="-1" hidden>Results</h3>
+	<p id="lr-equation" class="equation" hidden></p>
+	<table id="lr-results" class="results" hidden>
+		<caption id="lr-caption" class="sr-only"></caption>
+		<tbody id="lr-body"></tbody>
+	</table>
+</section>
+
+<section id="list-editor" class="tool-panel list-editor">
+	<div class="le-toolbar">
+		<form id="le-formula-form" class="le-formula" autocomplete="off">
+			<label for="le-formula">Formula</label>
+			<input type="text" id="le-formula" placeholder="L3 = L1 * 2 + L2" autocapitalize="off" autocorrect="off" spellcheck="false">
+			<button type="submit" class="btn btn-small">Apply</button>
+		</form>
+		<button type="button" id="le-undo" class="btn-secondary" aria-disabled="true">Undo</button>
+		<div id="le-clear-buttons" class="le-clear" role="group" aria-label="Clear a list">
+			<button type="button" class="btn-secondary" data-clear="0">Clear L1</button>
+			<button type="button" class="btn-secondary" data-clear="1">Clear L2</button>
+			<button type="button" class="btn-secondary" data-clear="2">Clear L3</button>
+		</div>
+		<label class="le-together" title="When ticked, sorting one list re-orders the other lists the same way, so each row stays together.">
+			<input type="checkbox" id="le-together" aria-describedby="le-together-help"> Sort lists together
+		</label>
+		<span id="le-together-help" class="sr-only">When ticked, sorting one list re-orders the other lists the same way, so each row stays together.</span>
+	</div>
+	<div id="le-scroll" class="le-scroll">
+		<table id="le-table" class="le-table">
+			<caption class="sr-only">Data lists L1, L2 and L3. Press Enter to move down a row and Tab to move across. You can paste several values from a spreadsheet. The column headings sort each list; with Sort lists together ticked, the other lists move with it.</caption>
+			<thead>
+				<tr>
+					<th scope="col" class="le-rownum"><span class="sr-only">Row</span></th>
+					<th scope="col" data-col="0" aria-sort="none"><button type="button" class="le-sort" data-sort="0" aria-label="Sort L1">L1 <span class="le-arrow" aria-hidden="true"></span></button><span class="le-count" id="le-count-0">n = 0</span></th>
+					<th scope="col" data-col="1" aria-sort="none"><button type="button" class="le-sort" data-sort="1" aria-label="Sort L2">L2 <span class="le-arrow" aria-hidden="true"></span></button><span class="le-count" id="le-count-1">n = 0</span></th>
+					<th scope="col" data-col="2" aria-sort="none"><button type="button" class="le-sort" data-sort="2" aria-label="Sort L3">L3 <span class="le-arrow" aria-hidden="true"></span></button><span class="le-count" id="le-count-2">n = 0</span></th>
+				</tr>
+			</thead>
+			<tbody id="le-body"></tbody>
+		</table>
+	</div>
+	<p id="le-status" class="le-status" role="status" aria-live="polite"></p>
+	<div id="le-error" class="error" role="alert" hidden></div>
+</section>
+
+<!-- Tool panels drawn by JSXGraph (each tool script draws its own board into one of these) -->
+<section id="standard_normal" class="tool-panel stat-page dist-page"></section>
+<section id="t-distribution" class="tool-panel stat-page dist-page"></section>
+<section id="chi-distribution" class="tool-panel stat-page dist-page"></section>
+<section id="f-distribution" class="tool-panel stat-page dist-page"></section>
+<section id="binomial-distribution" class="tool-panel stat-page dist-page"></section>
+<section id="z-interval" class="tool-panel stat-page"></section>
+<section id="t-interval" class="tool-panel stat-page"></section>
+<section id="prop-interval" class="tool-panel stat-page"></section>
+<section id="z-int_2samp" class="tool-panel stat-page"></section>
+<section id="t-int_2samp" class="tool-panel stat-page"></section>
+<section id="prop-int_2samp" class="tool-panel stat-page"></section>
+<section id="z-test" class="tool-panel stat-page"></section>
+<section id="t-test" class="tool-panel stat-page"></section>
+<section id="prop-test" class="tool-panel stat-page"></section>
+<section id="z-test_2samp" class="tool-panel stat-page"></section>
+<section id="t-test_2samp" class="tool-panel stat-page"></section>
+<section id="prop-test_2samp" class="tool-panel stat-page"></section>
+</main>
+
+
+<script src="./js/navigation.js"></script>
+<script src="./statscalc/config.js"></script>
+<script src="./statscalc/list_utils.js"></script>
+<script src="./statscalc/stat_calcs.js"></script>
+<script src="./statscalc/stat_graph.js"></script>
+<script src="./statscalc/stat_page.js"></script>
+
+<!-- Load the individual tools. Order matters only in that config.js comes first. -->
+<script src="./statscalc/dist_graph.js"></script>
+<script src="./statscalc/dist_page.js"></script>
+<script src="./statscalc/normaldist.js"></script>
+<script src="./statscalc/binomdist.js"></script>
+<script src="./statscalc/tdist.js"></script>
+<script src="./statscalc/fdist.js"></script>
+<script src="./statscalc/chi2dist.js"></script>
+<script src="./statscalc/calc.js"></script>
+<script src="./statscalc/one_var_stats.js"></script>
+<script src="./statscalc/lin_reg.js"></script>
+<script src="./statscalc/list_editor.js"></script>
+<script src="./statscalc/ci_mean_z.js"></script>
+<script src="./statscalc/ci_mean_t.js"></script>
+<script src="./statscalc/ci_proportion.js"></script>
+<script src="./statscalc/ci_two_means_z.js"></script>
+<script src="./statscalc/ci_two_means_t.js"></script>
+<script src="./statscalc/ci_two_props.js"></script>
+<script src="./statscalc/test_mean_z.js"></script>
+<script src="./statscalc/test_mean_t.js"></script>
+<script src="./statscalc/test_prop.js"></script>
+<script src="./statscalc/test_two_means_z.js"></script>
+<script src="./statscalc/test_two_means_t.js"></script>
+<script src="./statscalc/test_two_props.js"></script>
+
+</body>
+</html>
