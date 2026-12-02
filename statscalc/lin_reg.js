@@ -1,6 +1,6 @@
 //////////////////////////////////////////////////////////////////////////////
 // Linear Regression page: least-squares line y = ax + b for two lists, with
-// the correlation coefficient and a t-test of rho != 0.
+// scatter plot, regression equation, correlation coefficient, and r^2.
 // Reads its data from the List Editor (L1, L2, L3).
 //////////////////////////////////////////////////////////////////////////////
 
@@ -16,13 +16,25 @@
     var tbody    = document.getElementById('lr-body');
     var heading  = document.getElementById('lr-results-heading');
     var equation = document.getElementById('lr-equation');
+    var figure   = document.getElementById('lr-figure');
+    var graphBox = document.getElementById('lr-graph');
+    var summary  = document.getElementById('lr-summary');
 
     function showError(message) {
         results.hidden = true;
         heading.hidden = true;
-        equation.hidden = true;
+        if (equation) { equation.hidden = true; }
+        if (figure) { figure.hidden = true; }
         errorBox.textContent = 'Error: ' + message;
         errorBox.hidden = false;
+    }
+
+    function clearOutput() {
+        errorBox.hidden = true;
+        results.hidden = true;
+        heading.hidden = true;
+        if (equation) { equation.hidden = true; }
+        if (figure) { figure.hidden = true; }
     }
 
     function fmt(v) {
@@ -42,7 +54,12 @@
     }
 
     function spread(list) {
-        return stats.max(list) - stats.min(list);
+        var lo = list[0], hi = list[0];
+        for (var i = 1; i < list.length; i++) {
+            if (list[i] < lo) { lo = list[i]; }
+            if (list[i] > hi) { hi = list[i]; }
+        }
+        return hi - lo;
     }
 
     function compute(xName, yName) {
@@ -76,32 +93,46 @@
         var reg = stats.linreg(x, y);
         var a = reg[0];
         var b = reg[1];
-        var df = n - 2;
-
-        var t, p;
-        if (rsqr >= 1) {                      // a perfect fit: t is infinite
-            t = Infinity;
-            p = 0;
-        } else {
-            t = r * sqrt(df / (1 - rsqr));
-            p = 2 * (1 - jStat.studentt.cdf(abs(t), df));
-        }
 
         errorBox.hidden = true;
         tbody.innerHTML = '';
         caption.textContent = 'Linear regression: x = ' + xName + ', y = ' + yName;
 
         var sign = b < 0 ? '-' : '+';
-        equation.textContent = 'y = ' + fmt(a) + 'x ' + sign + ' ' + fmt(Math.abs(b));
-        equation.hidden = false;
+        var eqText = 'y = ' + fmt(a) + 'x ' + sign + ' ' + fmt(Math.abs(b));
+        if (equation) {
+            equation.hidden = true;
+        }
+
+        if (window.LinRegGraph && graphBox && figure) {
+            LinRegGraph.draw(graphBox, {
+                x: x,
+                y: y,
+                a: a,
+                b: b,
+                r: r,
+                rsqr: rsqr,
+                n: n,
+                xName: xName,
+                yName: yName,
+                eqText: eqText,
+                rText: fmt(r),
+                r2Text: fmt(rsqr)
+            });
+            if (summary) {
+                summary.innerHTML = '<i>r</i> = ' + fmt(r) + ', &nbsp;<i>r</i><sup>2</sup> = ' + fmt(rsqr) + ', &nbsp;<i>n</i> = ' + n;
+            }
+            figure.hidden = false;
+        } else if (equation) {
+            equation.textContent = eqText;
+            equation.hidden = false;
+        }
 
         addRow('Slope, <i>a</i>', fmt(a));
         addRow('Intercept, <i>b</i>', fmt(b));
         addRow('Correlation coefficient, <i>r</i>', fmt(r));
         addRow('Coefficient of determination, <i>r<sup>2</sup></i>', fmt(rsqr));
         addRow('Number of pairs, <i>n</i>', String(n));
-        addRow('Test statistic, <i>t</i> (for &rho; &ne; 0)', t === Infinity ? 'undefined (perfect fit)' : fmt(t));
-        addRow('<i>p</i>-value (two-tailed)', fmt(p));
 
         heading.hidden = false;
         results.hidden = false;
@@ -119,6 +150,26 @@
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         run();
+    });
+
+    [xSelect, ySelect].forEach(function (sel) {
+        sel.addEventListener('change', function () {
+            try {
+                compute(xSelect.value, ySelect.value);
+            } catch (err) {
+                clearOutput();
+            }
+        });
+    });
+
+    document.addEventListener('statscalc:toolshown', function (e) {
+        if (e.detail && e.detail.id === 'lin-reg') {
+            try {
+                compute(xSelect.value, ySelect.value);
+            } catch (err) {
+                clearOutput();
+            }
+        }
     });
 
     // Used by the Calc screen for typed  lin_reg(L1,L2)  expressions.

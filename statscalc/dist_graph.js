@@ -182,7 +182,19 @@ var DistGraph = (function () {
 			for (var id in handles) { if (!seen[id]) { handles[id].g.style.display = 'none'; handles[id].spec = null; } }
 		}
 
-		return { render: render, svg: svg };
+		function clear() {
+			cur = null;
+			statics.innerHTML = '';
+			title.textContent = 'Probability curve';
+			desc.textContent = '';
+			svg.setAttribute('aria-label', 'Probability curve');
+			for (var id in handles) {
+				handles[id].g.style.display = 'none';
+				handles[id].spec = null;
+			}
+		}
+
+		return { render: render, clear: clear, svg: svg };
 	}
 
 	return { create: create };

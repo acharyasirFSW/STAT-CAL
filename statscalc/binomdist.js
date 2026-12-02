@@ -14,7 +14,7 @@
 
 window.BinomPage = (function () {
 	'use strict';
-	var ID = 'binomial-distribution', P = ID + '-', STORE = 'statscalc.form.binom.';
+	var ID = 'binomial-distribution', P = ID + '-', STORE = 'statscalc.v2.form.binom.';
 	var MAXN = 100000, ALL_BARS = 100, SPAN = 4.5;
 	var root = document.getElementById(ID);
 	if (!root) { return null; }
@@ -70,9 +70,9 @@ window.BinomPage = (function () {
 		+ field('sd', 'Std. dev., <i>&sigma;</i><span class="sr-only"> (calculated, read only)</span>', 'readonly aria-readonly="true" class="calc-box"')
 		+ '</div>'
 		+ '<div class="dist-selectors"><div class="source-line"><span class="hyp-text" id="' + P + 'region-label">Region</span>' + seg + '</div></div>'
-		+ '<figure class="dist-figure"><div id="' + P + 'graph" class="dist-graph"></div></figure>'
+		+ '<figure class="dist-figure"><div id="' + P + 'graph" class="dist-graph"></div>'
+		+ '<div class="dist-echo" id="' + P + 'echo" role="status" aria-live="polite"></div></figure>'
 		+ '<div class="dist-note" id="' + P + 'note" hidden></div>'
-		+ '<div class="dist-echo" id="' + P + 'echo" role="status" aria-live="polite"></div>'
 		+ '<div class="dist-values">'
 		+ field('a', 'Lower value, <i>a</i>') + field('b', 'Upper value, <i>b</i>')
 		+ field('prob', 'Probability<span class="sr-only"> (calculated, read only)</span>', 'readonly aria-readonly="true" class="calc-box"')
@@ -91,8 +91,13 @@ window.BinomPage = (function () {
 	var $ = function (s) { return document.getElementById(P + s); };
 	var form = root.querySelector('form');
 	var TEXT = ['n', 'p', 'a', 'b'];
-	var DEFAULTS = { n: '8', p: '0.75', a: '3', b: '6', region: 'between' };
-	var NAMES = { n: 'the number of trials, n', p: 'the probability, p', a: 'Lower Bound, a', b: 'Upper Bound, b' };
+	var DEFAULTS = { n: '', p: '', a: '', b: '', region: 'between' };
+	var NAMES = { n: 'the number of trials, n', p: 'the probability, p' };
+	function fieldName(id, r) {
+		if (id === 'a') { return r === 'between' ? 'the lower value, a' : (r === 'equal' ? 'the value, x' : 'the number of successes'); }
+		if (id === 'b') { return r === 'between' ? 'the upper value, b' : 'the value, b'; }
+		return NAMES[id];
+	}
 
 	function save(k, v) { try { sessionStorage.setItem(STORE + k, v); } catch (e) { /* not remembered */ } }
 	function load(k) { try { return sessionStorage.getItem(STORE + k); } catch (e) { return null; } }
@@ -111,7 +116,7 @@ window.BinomPage = (function () {
 	function layout() {
 		var r = radio();
 		$('a-wrap').hidden = r === 'left'; $('b-wrap').hidden = !(r === 'between' || r === 'left');
-		$('a').previousElementSibling.innerHTML = r === 'between' ? 'Lower value, <i>a</i>' : (r === 'equal' ? 'Value, <i>x</i>' : 'Value, <i>a</i>');
+		$('a').previousElementSibling.innerHTML = r === 'between' ? 'Lower value, <i>a</i>' : (r === 'equal' ? 'Value, <i>x</i>' : 'Number of Success');
 		$('b').previousElementSibling.innerHTML = r === 'between' ? 'Upper value, <i>b</i>' : 'Value, <i>b</i>';
 	}
 
@@ -119,9 +124,9 @@ window.BinomPage = (function () {
 	function read(show) {
 		var r = radio(), bad = {}, v = { region: r };
 		function whole(id, lo, hi, text) {
-			var x = parse($(id).value);
-			if (x === null) { bad[id] = 'Enter ' + NAMES[id] + '.'; return; }
-			if (!isFinite(x) || x !== Math.floor(x) || x < lo || x > hi) { bad[id] = cap(NAMES[id]) + ' must be ' + text + '.'; return; }
+			var x = parse($(id).value), nm = fieldName(id, r);
+			if (x === null) { bad[id] = 'Enter ' + nm + '.'; return; }
+			if (!isFinite(x) || x !== Math.floor(x) || x < lo || x > hi) { bad[id] = cap(nm) + ' must be ' + text + '.'; return; }
 			v[id] = x;
 		}
 		whole('n', 1, MAXN, 'a whole number from 1 to ' + MAXN);
@@ -183,7 +188,7 @@ window.BinomPage = (function () {
 			handles.push({ id: id, x: x, label: String(x), valuetext: String(x) + (inWin(x) ? '' : ' (off the graph)'), name: name, step: 1, arrowStep: 1, pageStep: pageStep, anchor: anchor, visible: inWin(x), draggable: true });
 		}
 		if (v.region !== 'right' && v.region !== 'equal') { H('b', v.b, between ? 'Upper value b' : 'Value b', between ? 'start' : 'middle'); }
-		if (v.region !== 'left') { H('a', v.a, v.region === 'equal' ? 'Value x' : (between ? 'Lower value a' : 'Value a'), between ? 'end' : 'middle'); }
+		if (v.region !== 'left') { H('a', v.a, v.region === 'equal' ? 'Value x' : (between ? 'Lower value a' : 'Number of Success'), between ? 'end' : 'middle'); }
 
 		graph.render({
 			xmin: lo - 0.5, xmax: hi + 0.5, handleMin: lo, handleMax: hi, ticks: ticks, shade: [], handles: handles,
@@ -215,11 +220,26 @@ window.BinomPage = (function () {
 		TEXT.forEach(function (id) { save(id, $(id).value); });
 		save('region', radio());
 	}
+	function clearCalculated() {
+		$('mean').value = '';
+		$('sd').value = '';
+		$('prob').value = '';
+		$('echo').innerHTML = '';
+		var note = $('note');
+		note.hidden = true;
+		note.textContent = '';
+		graph.clear();
+		seen = null;
+	}
+	function clearEmpty() {
+		clearErrs();
+		clearCalculated();
+	}
 	function restore() {
 		TEXT.forEach(function (id) { var s = load(id); $(id).value = s !== null ? s : DEFAULTS[id]; });
 		setRadio(load('region') || 'between');
 		layout();
-		if (!refresh(false)) { refresh(true); }
+		if (!refresh(false)) { clearEmpty(); }
 	}
 
 	// ---- copy ----
@@ -251,7 +271,10 @@ window.BinomPage = (function () {
 	graph = DistGraph.create($('graph'), { onMove: onMove });
 	TEXT.forEach(function (id) {
 		var el = $(id);
-		el.addEventListener('input', function () { if (refresh(false)) { clearErrs(); } });
+		el.addEventListener('input', function () {
+			if (refresh(false)) { clearErrs(); }
+			else { clearCalculated(); persist(); }
+		});
 		el.addEventListener('change', function () {
 			if (id === 'n') { clampToN(); }
 			refresh(true);
@@ -270,7 +293,13 @@ window.BinomPage = (function () {
 		if (a !== null && b !== null && a > b && radio() === 'between') { $('a').value = $('b').value; }
 	}
 	form.addEventListener('submit', function (e) { e.preventDefault(); refresh(true); });
-	form.addEventListener('change', function (e) { if (e.target.name === P + 'region') { layout(); refresh(true); } });
+	form.addEventListener('change', function (e) {
+		if (e.target.name === P + 'region') {
+			layout();
+			if (!refresh(false)) { clearEmpty(); }
+			persist();
+		}
+	});
 	$('copy').addEventListener('click', copyCommand);
 	document.addEventListener('statscalc:toolshown', function (e) { if (e.detail && e.detail.id === ID) { restore(); } });
 	restore();

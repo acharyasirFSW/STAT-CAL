@@ -1,5 +1,5 @@
 body {
-	font-family: Arial;
+	font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* ---- Accessibility helpers ------------------------------------------- */
@@ -35,6 +35,22 @@ body {
 
 [hidden] {
 	display: none !important;
+}
+
+/* ---- Outer boundary around the Statistics Calculator ------------------- */
+
+.calculator-frame {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 576px;
+	padding: 16px;
+	background: #fff;
+	border: 2px solid #595959;
+	border-radius: 10px;
+}
+
+.calculator-frame > h1 {
+	margin: 0 0 12px;
 }
 
 /* ---- Navigation bar --------------------------------------------------- */
@@ -820,20 +836,23 @@ details.alpha-opt .field { max-width: 14rem; }
 	align-items: end;                    /* the boxes line up even if one label wraps to two lines */
 }
 .dist-figure {
-	margin: 8px 0 4px;
+	margin: 8px 0 10px;
+	width: 100%;
+	max-width: 760px;
+	box-sizing: border-box;
+	background: #fff;
+	border: 1px solid #c8c8c8;
+	border-radius: 6px;
+	overflow: hidden;
 }
 .dist-graph {
 	width: 100%;
-	max-width: 760px;
 }
 .dg-svg {
 	display: block;
 	width: 100%;
 	height: auto;
 	touch-action: pan-y;                 /* the page still scrolls with a finger; the points below block it */
-	background: #fff;
-	border: 1px solid #c8c8c8;
-	border-radius: 6px;
 }
 .dg-curve { fill: none; stroke: #000; stroke-width: 2; }
 .dg-shade { fill: #005a9c; fill-opacity: 0.45; stroke: #005a9c; stroke-width: 1; }
@@ -851,7 +870,7 @@ details.alpha-opt .field { max-width: 14rem; }
 .dg-handle.dg-active .dg-dot { fill: #005a9c; }
 .dist-figure figcaption { margin: 6px 0 0; font-size: 1.05rem; }
 .dist-hint, .dist-key { margin: 4px 0 10px; font-size: 0.95rem; color: #333; }
-.dist-echo { margin: 10px 0 8px; font-size: 1.3rem; font-weight: bold; min-height: 1.6em; }
+.dist-echo { margin: 0; padding: 2px 12px 10px; text-align: center; font-size: 1.1rem; font-weight: normal; min-height: 1.5em; }
 .dist-values {
 	display: flex;
 	flex-wrap: wrap;
@@ -875,6 +894,21 @@ details.alpha-opt .field { max-width: 14rem; }
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 14px;
+}
+#standard_normal .dist-selectors .hyp-text,
+#t-distribution .dist-selectors .hyp-text,
+#binomial-distribution .dist-selectors .hyp-text {
+	font-weight: bold;
+}
+#standard_normal .dist-echo,
+#binomial-distribution .dist-echo {
+	font-weight: bold;
+	color: #004d22;
+}
+#standard_normal .segmented label > span[aria-hidden],
+#t-distribution .segmented label > span[aria-hidden] {
+	padding: 10px 9px;
+	white-space: nowrap;
 }
 .dist-help {
 	margin: 12px 0 4px;
@@ -900,3 +934,22 @@ details.alpha-opt .field { max-width: 14rem; }
 .dg-bar { fill: #fff; stroke: #333; stroke-width: 1; }
 .dg-bar-on { fill: #005a9c; fill-opacity: 0.75; stroke: #003f6e; stroke-width: 1; }
 .dist-note { margin: 2px 0 6px; font-size: 0.95rem; font-style: italic; color: #333; }
+
+/* ---- Box Plot ---- */
+.bp-guide { stroke: #e5e5e5; stroke-width: 1; stroke-dasharray: 4 4; }
+.bp-whisker { stroke: #000; stroke-width: 2; }
+.bp-box { fill: #005a9c; fill-opacity: 0.28; stroke: #005a9c; stroke-width: 2; }
+.bp-median { stroke: #003f6e; stroke-width: 3; }
+.bp-outlier { fill: #fff; stroke: #b00020; stroke-width: 2; }
+.bp-label { font-size: 12px; fill: #000; }
+
+/* ---- Linear Regression Scatter Plot ---- */
+.lr-grid { stroke: #ebebeb; stroke-width: 1; }
+.lr-frame { fill: none; stroke: #d8d8d8; stroke-width: 1; }
+.lr-line { stroke: #b00020; stroke-width: 2.25; }
+.lr-point { fill: #005a9c; stroke: #fff; stroke-width: 1.5; }
+.lr-eq-svg { font-size: 14px; fill: #000; }
+.lr-axislabel { font-size: 12px; fill: #333; }
+.lr-ytick { font-size: 12px; }
+
+

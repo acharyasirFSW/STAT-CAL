@@ -9,7 +9,19 @@
 window.TPage = DistPage.create({
 	id: 't-distribution',
 	store: 't',
+	randomVar: 'T',
 	commandNames: '<code>tcdf</code> or <code>invT</code>',
+	valueLabel: 't value',
+	valuesLabel: '<i>t</i>-values',
+	modeLabels: [
+		['area', 'Area', 'Area (probability) from t-values'],
+		['inverse', '<i>t</i> value', 't value from an area']
+	],
+	regionLabels: [
+		['right', '<i>t</i> &ge; <i>a</i>', 'Right tail, t greater than or equal to a'],
+		['between', '<i>a</i> &le; <i>t</i> &le; <i>b</i>', 'Between a and b'],
+		['left', '<i>t</i> &le; <i>b</i>', 'Left tail, t less than or equal to b']
+	],
 
 	fields: [
 		{ id: 'mean', label: 'Mean, <i>x&#772;</i>', name: 'the mean', default: '0' },

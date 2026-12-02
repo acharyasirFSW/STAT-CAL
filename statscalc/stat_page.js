@@ -16,7 +16,7 @@
 var StatPage = (function () {
 	'use strict';
 
-	var STORE = 'statscalc.form.';
+	var STORE = 'statscalc.v2.form.';
 	function save(key, value) { try { sessionStorage.setItem(STORE + key, value); } catch (err) { /* not remembered */ } }
 	function load(key) { try { return sessionStorage.getItem(STORE + key); } catch (err) { return null; } }
 	function drop(key) { try { sessionStorage.removeItem(STORE + key); } catch (err) { /* ignore */ } }
@@ -54,9 +54,10 @@ var StatPage = (function () {
 
 	function fieldHtml(p, spec) {
 		var mode = spec.integer ? ' inputmode="numeric"' : '';
+		var ph = spec.placeholder ? ' placeholder="' + spec.placeholder + '"' : '';
 		return '<div class="field">'
 			+ '<label for="' + p + spec.id + '">' + spec.label + '</label>'
-			+ '<input type="text" id="' + p + spec.id + '"' + mode + ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'
+			+ '<input type="text" id="' + p + spec.id + '"' + mode + ph + ' autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'
 			+ '<div class="field-error" id="' + p + spec.id + '-error" hidden></div>'
 			+ '</div>';
 	}
@@ -134,13 +135,7 @@ var StatPage = (function () {
 		if (cfg.common) {
 			h += '<div class="stat-fields">';
 			cfg.common.forEach(function (spec) {
-				if (spec.level) {
-					h += '<div class="field"><label for="' + p + 'levelsel">Confidence level</label><select id="' + p + 'levelsel">'
-						+ '<option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option><option value="other">Other&hellip;</option></select></div>'
-						+ '<div class="level-other" id="' + p + 'levelother" hidden>' + fieldHtml(p, spec) + '</div>';
-				} else {
-					h += fieldHtml(p, spec);
-				}
+				h += fieldHtml(p, spec);
 			});
 			h += '</div>';
 		}
@@ -216,7 +211,7 @@ var StatPage = (function () {
 		var textSpecs = [];
 		if (cfg.hypotheses && cfg.hypotheses.nullField) { textSpecs.push({ spec: cfg.hypotheses.nullField, isNull: true }); }
 		cfg.modes.forEach(function (m) { (m.fields || []).forEach(function (f) { textSpecs.push({ spec: f }); }); });
-		(cfg.common || []).forEach(function (f) { textSpecs.push({ spec: f, always: true, level: !!f.level }); });
+		(cfg.common || []).forEach(function (f) { textSpecs.push({ spec: f, always: true }); });
 		if (cfg.alpha) {
 			textSpecs.push({ spec: {
 				id: 'alpha', key: cfg.alpha.key, name: 'the significance level', optional: true,
@@ -224,18 +219,17 @@ var StatPage = (function () {
 				rule: { test: function (v) { return v > 0 && v < 1; }, text: 'between 0 and 1 (or a percentage such as 5)' }
 			}, always: true });
 		}
-		textSpecs.forEach(function (t) { addText(t.spec, t.spec.key || (cfg.id + '.' + t.spec.id)); });
+		textSpecs.forEach(function (t) { addText(t.spec, cfg.id + '.' + t.spec.id); });
 		if (cfg.hypotheses) { addRadios('alt', cfg.id + '.alt', 'ne'); }
-		if (cfg.modes.length > 1) { addRadios('mode', cfg.group + '.mode', cfg.modes[0].id); }
-		addSelect('levelsel', cfg.group + '.levelsel', '0.95');
-		addSelect('listx', cfg.group + '.listx', 'L1');
-		addSelect('listx2', cfg.group + '.listx2', 'L2');
-		addSelect('listf2', cfg.group + '.listf2', '');
+		if (cfg.modes.length > 1) { addRadios('mode', cfg.id + '.mode', cfg.modes[0].id); }
+		addSelect('listx', cfg.id + '.listx', 'L1');
+		addSelect('listx2', cfg.id + '.listx2', 'L2');
+		addSelect('listf2', cfg.id + '.listf2', '');
 		(cfg.options || []).forEach(function (o) {
 			var el = $(o.id);
-			controls.push({ key: o.key, el: el, read: function () { return el.checked ? '1' : '0'; }, write: function (v) { el.checked = (v === '1'); }, reset: function () { el.checked = false; } });
+			controls.push({ key: cfg.id + '.' + o.id, el: el, read: function () { return el.checked ? '1' : '0'; }, write: function (v) { el.checked = (v === '1'); }, reset: function () { el.checked = false; } });
 		});
-		addSelect('listf', cfg.group + '.listf', '');
+		addSelect('listf', cfg.id + '.listf', '');
 
 		function currentMode() {
 			if (cfg.modes.length === 1) { return cfg.modes[0].id; }
@@ -251,8 +245,6 @@ var StatPage = (function () {
 			var mode = currentMode();
 			cfg.modes.forEach(function (m) { $('mode-' + m.id).hidden = (m.id !== mode); });
 			if (cfg.alpha && $('alpha').value.trim() !== '') { $('alphabox').open = true; }
-			var ls = $('levelsel');
-			if (ls) { $('levelother').hidden = (ls.value !== 'other'); }
 		}
 
 		function updateEcho() {
@@ -319,9 +311,7 @@ var StatPage = (function () {
 
 			textSpecs.forEach(function (t) {
 				var spec = t.spec;
-				var inActiveMode;
-				if (t.level) { inActiveMode = ($('levelsel').value === 'other'); }
-				else { inActiveMode = t.isNull || t.always || cfg.modes.some(function (m) { return m.id === mode && m.fields && m.fields.indexOf(spec) >= 0; }); }
+				var inActiveMode = t.isNull || t.always || cfg.modes.some(function (m) { return m.id === mode && m.fields && m.fields.indexOf(spec) >= 0; });
 				if (!inActiveMode) { return; }
 				if (spec.optional && $(spec.id).value.trim() === '') { return; }
 				var r = checkField(spec, $(spec.id).value);
@@ -355,9 +345,6 @@ var StatPage = (function () {
 				}
 			}
 			(cfg.options || []).forEach(function (o) { values[o.id] = $(o.id).checked; });
-
-			var lsel = $('levelsel');
-			if (lsel && lsel.value !== 'other') { values.c = Number(lsel.value); }
 
 			if (mode !== 'summary' && cfg.fromLists) {
 				var lm = cfg.modes.filter(function (m) { return m.id === mode; })[0];

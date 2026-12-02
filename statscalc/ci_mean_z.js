@@ -24,9 +24,8 @@ StatPage.create({
 	common: [
 		{ id: 'sigma', key: 'mean1.sigma', label: 'Population standard deviation, <i>&sigma;</i>', name: 'the population standard deviation',
 			rule: { test: function (v) { return v > 0; }, text: 'greater than 0' } },
-		{ id: 'c', level: true, key: 'mean1.c', name: 'the confidence level', label: 'Other level <small>(95 or .95)</small>',
-			normalize: function (v) { return v > 1 ? v / 100 : v; },
-			rule: { test: function (v) { return v > 0 && v < 1; }, text: 'a percentage between 0 and 100 (such as 95 or .95)' } }
+		{ id: 'c', key: 'mean1.c', name: 'the confidence level', label: 'Confidence Level (CL)',
+			rule: { test: function (v) { return v > 0 && v < 1; }, text: 'a decimal between 0 and 1 (such as 0.95)' } }
 	],
 
 	// With a frequency list, n is the SUM of the frequencies.

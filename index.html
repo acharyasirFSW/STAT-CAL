@@ -42,6 +42,7 @@ TODO:
 
 <a class="skip-link" href="#tool-heading">Skip to calculator</a>
 
+<div class="calculator-frame">
 <h1>Statistics Calculator</h1>
 
 <!-- Tool navigation: see js/navigation.js for behavior -->
@@ -52,6 +53,7 @@ TODO:
 		<div class="dropdown-content" id="menu-stats" hidden>
 			<button type="button" class="tablinks" data-tool="list-editor">List Editor</button>
 			<button type="button" class="tablinks" data-tool="one-var-stats" data-title="1-Var Stats">1-Var Stats</button>
+			<button type="button" class="tablinks" data-tool="box-plot" data-title="Box Plot">Box Plot</button>
 			<button type="button" class="tablinks" data-tool="lin-reg" data-title="Linear Regression">Linear Regression</button>
 		</div>
 	</div>
@@ -174,6 +176,45 @@ TODO:
 	</table>
 </section>
 
+<section id="box-plot" class="tool-panel">
+	<form id="bp-form" class="inline-form">
+		<div class="field">
+			<label for="bp-x">Data list <small>(x values)</small></label>
+			<select id="bp-x">
+			<option value="L1" selected>L1</option>
+			<option value="L2">L2</option>
+			<option value="L3">L3</option>
+			</select>
+		</div>
+		<div class="field">
+			<label for="bp-f">Frequency list <small>(optional)</small></label>
+			<select id="bp-f">
+			<option value="">None</option>
+			<option value="L1">L1</option>
+			<option value="L2">L2</option>
+			<option value="L3">L3</option>
+			</select>
+		</div>
+		<button type="submit" class="btn">Draw</button>
+	</form>
+	<div class="option-line">
+		<label class="check-line">
+			<input type="checkbox" id="bp-outliers" checked> Show outliers (1.5 &times; IQR rule)
+		</label>
+	</div>
+	<p class="hint">Enter your data in the <a href="#tool=list-editor" data-tool-link="list-editor">List Editor</a> first.</p>
+	<div id="bp-error" class="error" role="alert" hidden></div>
+	<h3 id="bp-results-heading" class="results-heading" tabindex="-1" hidden>Box Plot</h3>
+	<figure id="bp-figure" class="dist-figure" hidden>
+		<div id="bp-graph" class="dist-graph"></div>
+		<div id="bp-summary" class="dist-echo" role="status" aria-live="polite"></div>
+	</figure>
+	<table id="bp-results" class="results" hidden>
+		<caption id="bp-caption" class="sr-only"></caption>
+		<tbody id="bp-body"></tbody>
+	</table>
+</section>
+
 <section id="lin-reg" class="tool-panel">
 	<form id="lr-form" class="inline-form">
 		<div class="field">
@@ -198,6 +239,10 @@ TODO:
 	<div id="lr-error" class="error" role="alert" hidden></div>
 	<h3 id="lr-results-heading" class="results-heading" tabindex="-1" hidden>Results</h3>
 	<p id="lr-equation" class="equation" hidden></p>
+	<figure id="lr-figure" class="dist-figure" hidden>
+		<div id="lr-graph" class="dist-graph"></div>
+		<div id="lr-summary" class="dist-echo" role="status" aria-live="polite"></div>
+	</figure>
 	<table id="lr-results" class="results" hidden>
 		<caption id="lr-caption" class="sr-only"></caption>
 		<tbody id="lr-body"></tbody>
@@ -208,7 +253,7 @@ TODO:
 	<div class="le-toolbar">
 		<form id="le-formula-form" class="le-formula" autocomplete="off">
 			<label for="le-formula">Formula</label>
-			<input type="text" id="le-formula" placeholder="L3 = L1 * 2 + L2" autocapitalize="off" autocorrect="off" spellcheck="false">
+			<input type="text" id="le-formula" autocapitalize="off" autocorrect="off" spellcheck="false">
 			<button type="submit" class="btn btn-small">Apply</button>
 		</form>
 		<button type="button" id="le-undo" class="btn-secondary" aria-disabled="true">Undo</button>
@@ -259,6 +304,7 @@ TODO:
 <section id="t-test_2samp" class="tool-panel stat-page"></section>
 <section id="prop-test_2samp" class="tool-panel stat-page"></section>
 </main>
+</div>
 
 
 <script src="./js/navigation.js"></script>
@@ -278,6 +324,8 @@ TODO:
 <script src="./statscalc/chi2dist.js"></script>
 <script src="./statscalc/calc.js"></script>
 <script src="./statscalc/one_var_stats.js"></script>
+<script src="./statscalc/box_plot.js"></script>
+<script src="./statscalc/lin_reg_graph.js"></script>
 <script src="./statscalc/lin_reg.js"></script>
 <script src="./statscalc/list_editor.js"></script>
 <script src="./statscalc/ci_mean_z.js"></script>

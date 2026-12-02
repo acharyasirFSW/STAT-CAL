@@ -34,9 +34,8 @@ StatPage.create({
 			rule: { test: function (v) { return v > 0; }, text: 'greater than 0' } },
 		{ id: 'sigma2', key: 'mean2.sigma2', label: 'Population standard deviation, <i>&sigma;</i><sub>2</sub>', name: 'the population standard deviation of sample 2',
 			rule: { test: function (v) { return v > 0; }, text: 'greater than 0' } },
-		{ id: 'c', level: true, key: 'mean2.c', name: 'the confidence level', label: 'Other level <small>(95 or .95)</small>',
-			normalize: function (v) { return v > 1 ? v / 100 : v; },
-			rule: { test: function (v) { return v > 0 && v < 1; }, text: 'a percentage between 0 and 100 (such as 95 or .95)' } }
+		{ id: 'c', key: 'mean2.c', name: 'the confidence level', label: 'Confidence Level (CL)',
+			rule: { test: function (v) { return v > 0 && v < 1; }, text: 'a decimal between 0 and 1 (such as 0.95)' } }
 	],
 
 	// Turn the two chosen lists (and optional frequency lists) into n, mean.

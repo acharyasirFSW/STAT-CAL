@@ -7,6 +7,22 @@ window.NormalPage = DistPage.create({
 	id: 'standard_normal',
 	store: 'normal',
 	commandNames: '<code>normalcdf</code> or <code>invNorm</code>',
+	regionLabels: [
+		['left', '<i>x</i> &le; <i>b</i>', 'Left tail, x less than or equal to b'],
+		['between', '<i>a</i> &le; <i>x</i> &le; <i>b</i>', 'Between a and b'],
+		['right', '<i>x</i> &ge; <i>a</i>', 'Right tail, x greater than or equal to a']
+	],
+	boundLabels: {
+		aBetween: 'Lower bound, <i>a</i>',
+		bBetween: 'Upper bound, <i>b</i>'
+	},
+	boundNames: {
+		aBetween: 'the lower bound, a',
+		bBetween: 'the upper bound, b',
+		aHandle: 'Lower bound a',
+		bHandle: 'Upper bound b',
+		compareError: 'The lower bound must be less than the upper bound.'
+	},
 
 	fields: [
 		{ id: 'mean', label: 'Mean, <i>&mu;</i>', name: 'the mean', default: '0' },

@@ -1,0 +1,5 @@
+{
+  "name": "Statistics Calculator",
+  "description": "Online Statistics Calculator with distributions, confidence intervals, hypothesis tests, and list editor.",
+  "requestFramePermissions": []
+}

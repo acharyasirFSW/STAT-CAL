@@ -1,0 +1,15 @@
+{
+  "name": "statistics-calculator",
+  "version": "1.0.0",
+  "description": "Online Statistics Calculator with distributions, confidence intervals, hypothesis tests, and list editor.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
